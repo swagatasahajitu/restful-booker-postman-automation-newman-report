@@ -1,0 +1,439 @@
+{
+	"info": {
+		"_postman_id": "7f01b6d4-f2c3-48c2-822c-aecf09f42b5c",
+		"name": "restful-booker-postman-automationCopy",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "49588472",
+		"_collection_link": "https://swagata123saha-5011116.postman.co/workspace/restful-booker-postman-automati~40c042ca-107e-4088-953b-7b7052483957/collection/49588472-7f01b6d4-f2c3-48c2-822c-aecf09f42b5c?action=share&source=collection_link&creator=49588472"
+	},
+	"item": [
+		{
+			"name": "Get_BookingIDs",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{base_url}}/booking",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"booking"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Create_Booking",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var response_data = pm.response.json();",
+							"pm.environment.set(\"ID\", response_data.bookingid);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							"var firstname = pm.variables.replaceIn(\"{{$randomFirstName}}\")",
+							"//console.log(first_name)",
+							"pm.environment.set(\"First_Name\", firstname)",
+							"",
+							"var lastname = pm.variables.replaceIn(\"{{$randomLastName}}\")",
+							"pm.environment.set(\"Last_Name\", lastname)",
+							"",
+							"var totalprice = pm.variables.replaceIn(\"{{$randomInt}}\")",
+							"pm.environment.set(\"Total_Price\", totalprice)",
+							"",
+							"var depositpaid = pm.variables.replaceIn(\"{{$randomBoolean}}\")",
+							"pm.environment.set(\"Deposit_Paid\", depositpaid)",
+							"",
+							"const in_data = require(\"moment\") // Its not recognizable that what is it indicating to",
+							"const check_in_date =  in_data() //Turning a variable into a function",
+							"// console.log(check_in_date)",
+							"checkinDate = check_in_date.format(\"YYYY-MM-DD\")",
+							"pm.environment.set(\"Check_in_Date\", checkinDate)",
+							"",
+							"const out_data = require(\"moment\") // Its not recognizable that what is it indicating to",
+							"const check_out_date =  out_data() //Turning a variable into a function",
+							"// console.log(check_in_date)",
+							"checkoutDate = check_out_date.add(6,'d').format(\"YYYY-MM-DD\")",
+							"pm.environment.set(\"Check_out_Date\", checkoutDate)"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"firstname\" : \"{{First_Name}}\",\n    \"lastname\" : \"{{Last_Name}}\",\n    \"totalprice\" : {{Total_Price}},\n    \"depositpaid\" : {{Deposit_Paid}},\n    \"bookingdates\" : {\n        \"checkin\" : \"{{Check_in_Date}}\",\n        \"checkout\" : \"{{Check_out_Date}}\"\n    },\n    \"additionalneeds\" : \"Breakfast\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/booking",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"booking"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get_Bookings",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"const status_code = pm.response.code;",
+							"response_data = pm.response.json()",
+							"",
+							"if(status_code == 200){",
+							"pm.test(\"First_Name_Check: \", function(){",
+							"    pm.expect(pm.environment.get(\"First_Name\")).to.eql(response_data.firstname)",
+							"})",
+							"",
+							"pm.test(\"Last_Name_Check: \", function(){",
+							"    pm.expect(pm.environment.get(\"Last_Name\")).to.eql(response_data.lastname)",
+							"})",
+							"",
+							"pm.test(\"Total_Price_Check: \", function(){",
+							"    pm.expect(pm.environment.get(\"Total_Price\")).to.eql(response_data.totalprice.toString())",
+							"})",
+							"",
+							"pm.test(\"First_Name_Check: \", function(){",
+							"    pm.expect(pm.environment.get(\"Deposit_Paid\")).to.eql(response_data.depositpaid.toString())",
+							"})",
+							"",
+							"pm.test(\"Check_In_Date: \", function(){",
+							"    pm.expect(pm.environment.get(\"Check_in_Date\")).to.eql(response_data.bookingdates.checkin.toString())",
+							"})",
+							"",
+							"pm.test(\"Check_Out_Date: \", function(){",
+							"    pm.expect(pm.environment.get(\"Check_out_Date\")).to.eql(response_data.bookingdates.checkout.toString())",
+							"})",
+							"}",
+							"",
+							"else if(status_code == 404){",
+							"    pm.test(\"ID expired\")",
+							"}",
+							"else if(status_code == 401){",
+							"    pm.test(\"Token expired\")",
+							"}",
+							"",
+							"else{",
+							"    pm.test(\"Something went wrong\")",
+							"}"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"protocolProfileBehavior": {
+				"disableBodyPruning": true
+			},
+			"request": {
+				"method": "GET",
+				"header": [
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": ""
+				},
+				"url": {
+					"raw": "{{base_url}}/booking/{{ID}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"booking",
+						"{{ID}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Create_Token",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"var response_data = pm.response.json();",
+							"pm.environment.set(\"Token\", response_data.token);"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"username\" : \"admin\",\n    \"password\" : \"password123\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/auth",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"auth"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update_booking",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Accept",
+						"value": "application/json",
+						"type": "text"
+					},
+					{
+						"key": "Cookie",
+						"value": "token={{Token}}",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "Basic",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"firstname\" : \"James\",\n    \"lastname\" : \"Gro\",\n    \"totalprice\" : 111,\n    \"depositpaid\" : true,\n    \"bookingdates\" : {\n        \"checkin\" : \"2018-01-01\",\n        \"checkout\" : \"2019-01-01\"\n    },\n    \"additionalneeds\" : \"Breakfast\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/booking/{{ID}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"booking",
+						"{{ID}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete_booking",
+			"request": {
+				"method": "DELETE",
+				"header": [
+					{
+						"key": "Cookie",
+						"value": "token={{Token}}",
+						"type": "text"
+					},
+					{
+						"key": "Authorization",
+						"value": "Basic",
+						"type": "text"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": ""
+				},
+				"url": {
+					"raw": "{{base_url}}/booking/{{ID}}",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"booking",
+						"{{ID}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "CURL_Create_Booking",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n    \"firstname\" : \"Jim\",\n    \"lastname\" : \"Brown\",\n    \"totalprice\" : 111,\n    \"depositpaid\" : true,\n    \"bookingdates\" : {\n        \"checkin\" : \"2018-01-01\",\n        \"checkout\" : \"2019-01-01\"\n    },\n    \"additionalneeds\" : \"Breakfast\"\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{base_url}}/booking",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"booking"
+					]
+				},
+				"description": "Generated from cURL: curl -X POST \\\n  https://restful-booker.herokuapp.com/booking \\\n  -H 'Content-Type: application/json' \\\n  -d '{\n    \"firstname\" : \"Jim\",\n    \"lastname\" : \"Brown\",\n    \"totalprice\" : 111,\n    \"depositpaid\" : true,\n    \"bookingdates\" : {\n        \"checkin\" : \"2018-01-01\",\n        \"checkout\" : \"2019-01-01\"\n    },\n    \"additionalneeds\" : \"Breakfast\"\n}'"
+			},
+			"response": []
+		},
+		{
+			"name": "CURL_Update_Booking",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "Accept",
+						"value": "application/x-www-form-urlencoded"
+					},
+					{
+						"key": "Authorization",
+						"value": "Basic YWRtaW46cGFzc3dvcmQxMjM="
+					}
+				],
+				"body": {
+					"mode": "urlencoded",
+					"urlencoded": [
+						{
+							"key": "firstname",
+							"value": "Jim",
+							"type": "text"
+						},
+						{
+							"key": "lastname",
+							"value": "Brown",
+							"type": "text"
+						},
+						{
+							"key": "totalprice",
+							"value": "111",
+							"type": "text"
+						},
+						{
+							"key": "depositpaid",
+							"value": "true",
+							"type": "text"
+						},
+						{
+							"key": "bookingdates[checkin]",
+							"value": "2018-01-01",
+							"type": "text"
+						},
+						{
+							"key": "bookingdates[checkout]",
+							"value": "2018-01-02",
+							"type": "text"
+						}
+					]
+				},
+				"url": {
+					"raw": "{{base_url}}/booking/1",
+					"host": [
+						"{{base_url}}"
+					],
+					"path": [
+						"booking",
+						"1"
+					]
+				},
+				"description": "Generated from cURL: curl -X PUT \\\n  https://restful-booker.herokuapp.com/booking/1 \\\n  -H 'Content-Type: application/x-www-form-urlencoded' \\\n  -H 'Accept: application/x-www-form-urlencoded' \\\n  -H 'Authorization: Basic YWRtaW46cGFzc3dvcmQxMjM=' \\\n  -d 'firstname=Jim&lastname=Brown&totalprice=111&depositpaid=true&bookingdates%5Bcheckin%5D=2018-01-01&bookingdates%5Bcheckout%5D=2018-01-02'"
+			},
+			"response": []
+		}
+	],
+	"variable": [
+		{
+			"key": "baseURL",
+			"value": "",
+			"type": "default"
+		}
+	]
+}
